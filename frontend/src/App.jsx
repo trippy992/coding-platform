@@ -6,21 +6,27 @@ import Signup from "./pages/Signup";
 import { useEffect } from "react";
 import { Provider, useDispatch,useSelector } from "react-redux";
 import { checkAuth } from "./authSlice";
+import {store} from "./store/store"
 function App() {
 
-const {isAuthenticated}=useSelector((state)=>state.auth);
+const {isAuthenticated,loading}=useSelector((state)=>state.auth);
 const dispatch=useDispatch();
 useEffect(()=>{
   dispatch(checkAuth())
 },[dispatch]);
-  return(
-    <Provider>
+if (loading) {
+    return <div className="min-h-screen flex items-center justify-center">
+      <span className="loading loading-spinner loading-lg"></span>
+    </div>;
+  }  
+return(
+    
     <Routes>
       <Route path="/" element={isAuthenticated?<HomePage></HomePage>:<Navigate to="/signup"></Navigate>}></Route>
       <Route path="/login" element={<Login></Login>}></Route>
       <Route path="/signup" element={<Signup></Signup>}></Route>
     </Routes>
-    </Provider>
+    
   )
 
 }

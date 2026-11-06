@@ -9,8 +9,8 @@ export const registerUser=createAsyncThunk(
             const response=await axiosClient.post('/user/register',userData);
             return response.data.user;
         }
-        catch(error){
-            return rejectWithValue(error);
+        catch(err){
+            return  rejectWithValue(err.response?.data ?? err.message);
         }
     
     }
