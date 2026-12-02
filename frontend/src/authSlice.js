@@ -19,7 +19,7 @@ export const loginUser=createAsyncThunk(
     'auth/login',
     async (credentials,{rejectWithValue})=>{
         try{
-            const response=await axios.post('/user/login',credentials);
+            const response=await axiosClient.post('/user/login',credentials);
             return response.data.user;
 
         }catch(error){

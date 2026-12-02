@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useState,useEffect } from "react";
 import { useSelector } from "react-redux";
 import { useDispatch } from "react-redux"
 import axiosClient from "../../utils/axiosClient";
 import { logoutUser } from "../authSlice";
+import { NavLink, useNavigate } from "react-router";
 
 export default function HomePage(){
     const dispatch=useDispatch();
+    const navigate=useNavigate();
     const {user}=useSelector((state)=>state.auth);
     const [problems,setProblems]=useState([]);
     const [solvedProblems,setSolvedProblems]=useState([]);
@@ -60,6 +62,14 @@ export default function HomePage(){
              <NavLink to="/" className="btn btn-ghost text-xl">LeetCode</NavLink>
            </div>
            <div className="flex-none gap-4">
+             {user?.role === 'admin' && (
+               <button
+                 className="btn btn-secondary"
+                 onClick={() => navigate('/admin')}
+               >
+                 Admin Panel
+               </button>
+             )}
              <div className="dropdown dropdown-end">
                <div tabIndex={0} className="btn btn-ghost">
                  {user?.firstName}
