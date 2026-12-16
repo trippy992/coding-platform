@@ -15,6 +15,7 @@
     "@tailwindcss/vite": "^4.3.0",
     "axios": "^1.20.0",
     "freebuff": "^0.2.34",
+    "monaco-editor": "^0.53.0",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-hook-form": "^7.76.1",

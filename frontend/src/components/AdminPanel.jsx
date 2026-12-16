@@ -1,97 +1,97 @@
-import {useForm,useFieldArray} from 'react-hook-form';
-import {zodResolver} from '@hookform/resolvers/zod';
-import {input, output, z} from 'zod';
-import axiosClient from '../../utils/axiosClient';
-import {data, useNavigate} from 'react-router';
+import { useForm, useFieldArray } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import axiosClient from '../utils/axiosClient';
+import { useNavigate } from 'react-router';
 
-//zod schema matching the problem schema
-const problemSchema=z.object({
-    title:z.string().min(1,'Title is required'),
-    description:z.string().min(1,'Description is required'),
-    difficulty:z.enum(['easy','medium','hard']),
-    tags:z.enum(['array','linkedList','graph','dp']),
-    visibleTestCases:z.array(
-        z.object({
-            input:z.string().min(1,'Input is required'),
-            output:z.string().min(1,'Output is required'),
-            explanation:z.string().min(1,'Explanation is Required')
-        })
-    ).min(1,'Atleast one visible TestCase is required'),
-    hiddenTestCases:z.array(
-        z.object({
-            input:z.string().min(1,'Input is required'),
-            output:z.string().min(1,'Output is required')
-        })
-    ).min(1,'Atleast one hidden TestCase is required'),
-    startCode:z.array(
-        z.object({
-            language:z.enum(['C++','Java','JavaScript']),
-            initialCode:z.string().min(1,'Initial code is required')
-        })
-    ).length(3,'All three languages required'),
-    referenceSolution:z.array(
-        z.object({
-            language:z.enum(['C++','Java','JavaScript']),
-            completeCode:z.string().min(1,'Complete code is required')
-        })
-    ).length(3,'All three languages required')
+// Zod schema matching the problem schema
+const problemSchema = z.object({
+  title: z.string().min(1, 'Title is required'),
+  description: z.string().min(1, 'Description is required'),
+  difficulty: z.enum(['easy', 'medium', 'hard']),
+  tags: z.enum(['array', 'linkedList', 'graph', 'dp']),
+  visibleTestCases: z.array(
+    z.object({
+      input: z.string().min(1, 'Input is required'),
+      output: z.string().min(1, 'Output is required'),
+      explanation: z.string().min(1, 'Explanation is required')
+    })
+  ).min(1, 'At least one visible test case required'),
+  hiddenTestCases: z.array(
+    z.object({
+      input: z.string().min(1, 'Input is required'),
+      output: z.string().min(1, 'Output is required')
+    })
+  ).min(1, 'At least one hidden test case required'),
+  startCode: z.array(
+    z.object({
+      language: z.enum(['C++', 'Java', 'JavaScript']),
+      initialCode: z.string().min(1, 'Initial code is required')
+    })
+  ).length(3, 'All three languages required'),
+  referenceSolution: z.array(
+    z.object({
+      language: z.enum(['C++', 'Java', 'JavaScript']),
+      completeCode: z.string().min(1, 'Complete code is required')
+    })
+  ).length(3, 'All three languages required')
 });
 
-function AdminPanel(){
-    const navigate=useNavigate();
-    const {
-        register,
-        control,
-        handleSubmit,
-        formState:{errors}
-    }=useForm({
-        resolver:zodResolver(problemSchema),
-        defaultValues:{
-            startCode:[
-                {language:'C++',initialCode:''},
-                {language:'Java',initialCode:''},
-                {language:'JavaScript',initialCode:''}
-            ],
-            referenceSolution:[
-                {language:'C++',completeCode:''},
-                {language:'Java', completeCode:''},
-                {language:'JavaScript',completeCode:''}
-            ]
-        }
-    });
-    const {
-        fields:visibleFields,
-        append:appendVisible,
-        remove:removeVisible
-        
-    }= useFieldArray({
+function AdminPanel() {
+  const navigate = useNavigate();
+  const {
+    register,
     control,
-    name:'visibleTestCases'
-   });
-   const {
-        fields:hiddenFields,
-        append:appendHidden,
-        remove:removeHidden
-        
-    }= useFieldArray({
+    handleSubmit,
+    formState: { errors }
+  } = useForm({
+    resolver: zodResolver(problemSchema),
+    defaultValues: {
+      startCode: [
+        { language: 'C++', initialCode: '' },
+        { language: 'Java', initialCode: '' },
+        { language: 'JavaScript', initialCode: '' }
+      ],
+      referenceSolution: [
+        { language: 'C++', completeCode: '' },
+        { language: 'Java', completeCode: '' },
+        { language: 'JavaScript', completeCode: '' }
+      ]
+    }
+  });
+
+  const {
+    fields: visibleFields,
+    append: appendVisible,
+    remove: removeVisible
+  } = useFieldArray({
     control,
-    name:'hiddenTestCases'
-});
+    name: 'visibleTestCases'
+  });
 
-const onSubmit=async(data)=>{
-    try{
-        await axiosClient.post('/problem/create',data);
-        alert('Problem created successfully');
-        navigate('/');
-    }
-    catch(error){
-        alert(`Error:${error.response?.data?.message||error.message}`)
-    }
-};
+  const {
+    fields: hiddenFields,
+    append: appendHidden,
+    remove: removeHidden
+  } = useFieldArray({
+    control,
+    name: 'hiddenTestCases'
+  });
 
-return (
+  const onSubmit = async (data) => {
+    try {
+      await axiosClient.post('/problem/create', data);
+      alert('Problem created successfully!');
+      navigate('/');
+    } catch (error) {
+      alert(`Error: ${error.response?.data?.message || error.message}`);
+    }
+  };
+
+  return (
     <div className="container mx-auto p-6">
       <h1 className="text-3xl font-bold mb-6">Create New Problem</h1>
+      
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
         {/* Basic Information */}
         <div className="card bg-base-100 shadow-lg p-6">
@@ -297,5 +297,3 @@ return (
 }
 
 export default AdminPanel;
-   
-
